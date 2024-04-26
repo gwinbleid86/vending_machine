@@ -1,15 +1,19 @@
 import enums.ActionLetter;
 import model.*;
+import util.CardReceiver;
+import util.CoinReceiver;
 import util.UniversalArray;
 import util.UniversalArrayImpl;
 
 import java.util.Scanner;
 
 public class AppRunner {
+    CardReceiver cardReceiver = new CardReceiver();
+    CoinReceiver coinReceiver = new CoinReceiver();
 
     private final UniversalArray<Product> products = new UniversalArrayImpl<>();
 
-    private final CoinAcceptor coinAcceptor;
+
 
     private static boolean isExit = false;
 
@@ -22,7 +26,7 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-        coinAcceptor = new CoinAcceptor(100);
+
     }
 
     public static void run() {
@@ -36,7 +40,8 @@ public class AppRunner {
         print("В автомате доступны:");
         showProducts(products);
 
-        print("Монет на сумму: " + coinAcceptor.getAmount());
+        print("Монет на сумму: " + cardReceiver.getBalance());
+        print("Монет на сумму: " + coinReceiver.getBalance());
 
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         allowProducts.addAll(getAllowedProducts().toArray());
@@ -47,7 +52,7 @@ public class AppRunner {
     private UniversalArray<Product> getAllowedProducts() {
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         for (int i = 0; i < products.size(); i++) {
-            if (coinAcceptor.getAmount() >= products.get(i).getPrice()) {
+            if (cardReceiver.getBalance() >= products.get(i).getPrice() || coinReceiver.getBalance() >= products.get(i).getPrice()) {
                 allowProducts.add(products.get(i));
             }
         }
@@ -60,14 +65,32 @@ public class AppRunner {
         print(" h - Выйти");
         String action = fromConsole().substring(0, 1);
         if ("a".equalsIgnoreCase(action)) {
-            coinAcceptor.setAmount(coinAcceptor.getAmount() + 10);
-            print("Вы пополнили баланс на 10");
-            return;
+            String answer = fromConsole();
+            try {
+
+                if (answer.equals("картой") || answer.equals("Картой")){
+                    cardReceiver.displayOptions();
+                    int sum = Integer.parseInt(fromConsole());
+
+                    cardReceiver.acceptPayment(sum);
+
+                }else if (answer.equals("монеты") || answer.equals("Монеты")){
+                    coinReceiver.displayOptions();
+                    int sum = Integer.parseInt(fromConsole());
+                    coinReceiver.acceptPayment(sum);
+                }
+            }catch (NumberFormatException e){
+                System.out.println("Не правильный ввод. Введите цифру");
+            }
         }
         try {
             for (int i = 0; i < products.size(); i++) {
                 if (products.get(i).getActionLetter().equals(ActionLetter.valueOf(action.toUpperCase()))) {
-                    coinAcceptor.setAmount(coinAcceptor.getAmount() - products.get(i).getPrice());
+                    if (cardReceiver.getBalance() > 20){
+                        cardReceiver.setBalance(cardReceiver.getBalance() - products.get(i).getPrice());
+                    }else if (coinReceiver.getBalance() > 20){
+                        cardReceiver.setBalance(cardReceiver.getBalance() - products.get(i).getPrice());
+                    }
                     print("Вы купили " + products.get(i).getName());
                     break;
                 }
