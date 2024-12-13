@@ -3,6 +3,7 @@ import model.*;
 import util.UniversalArray;
 import util.UniversalArrayImpl;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class AppRunner {
@@ -26,11 +27,31 @@ public class AppRunner {
     }
 
     public static void run() {
-        AppRunner app = new AppRunner();
-        while (!isExit) {
-            app.startSimulation();
-        }
+//        AppRunner app = new AppRunner();
+//        while (!isExit) {
+//            app.startSimulation();
+//        }
+//        askUser();
     }
+//    protected static void askUser(){
+//        Scanner scanner = new Scanner(System.in);
+//        System.out.println("Enter the payment method: ");
+//        String method = scanner.nextLine();
+////        if(method.equalsIgnoreCase("cash")){
+////            CashAcceptor cash = new CashAcceptor(0);
+////        }
+//        else if(method.equalsIgnoreCase("coin")){
+//            AppRunner app = new AppRunner();
+//            while (!isExit) {
+//                app.startSimulation();
+//            }
+//        }
+//        else if(method.equalsIgnoreCase("card")){
+//            CardAcceptor card = new CardAcceptor();
+//        }
+//
+//    }
+
 
     private void startSimulation() {
         print("В автомате доступны:");
@@ -64,6 +85,10 @@ public class AppRunner {
             print("Вы пополнили баланс на 10");
             return;
         }
+        if ("h".equalsIgnoreCase(action)) {
+            isExit = true;
+            return;
+        }
         try {
             for (int i = 0; i < products.size(); i++) {
                 if (products.get(i).getActionLetter().equals(ActionLetter.valueOf(action.toUpperCase()))) {
@@ -73,13 +98,10 @@ public class AppRunner {
                 }
             }
         } catch (IllegalArgumentException e) {
-            if ("h".equalsIgnoreCase(action)) {
-                isExit = true;
-            } else {
                 print("Недопустимая буква. Попрбуйте еще раз.");
                 chooseAction(products);
-            }
         }
+
 
 
     }
@@ -103,4 +125,5 @@ public class AppRunner {
     private void print(String msg) {
         System.out.println(msg);
     }
+
 }
