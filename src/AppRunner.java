@@ -67,8 +67,12 @@ public class AppRunner {
             for (int i = 0; i < allowedProducts.size(); i++) {
                 Product product = allowedProducts.get(i);
                 if (product.getActionLetter().getValue().equalsIgnoreCase(action)) {
-                    moneyAcceptor.deductAmount(product.getPrice());
-                    System.out.println("Вы купили " + product.getName());
+                    if (moneyAcceptor.canAfford(product.getPrice())) {
+                        moneyAcceptor.deductAmount(product.getPrice());
+                        System.out.println("Вы купили " + product.getName());
+                    } else {
+                        System.out.println("Недостаточно средств для покупки " + product.getName());
+                    }
                     return;
                 }
             }
