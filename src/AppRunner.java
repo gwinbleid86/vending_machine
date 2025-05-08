@@ -1,5 +1,8 @@
 import enums.ActionLetter;
 import model.*;
+import payments.CoinAcceptor;
+import payments.CreditCard;
+import payments.PaymentMethod;
 import util.UniversalArray;
 import util.UniversalArrayImpl;
 
@@ -8,8 +11,6 @@ import java.util.Scanner;
 public class AppRunner {
 
     private final UniversalArray<Product> products = new UniversalArrayImpl<>();
-
-    private final CoinAcceptor coinAcceptor;
 
     private static boolean isExit = false;
 
@@ -22,63 +23,100 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-        coinAcceptor = new CoinAcceptor(100);
     }
 
     public static void run() {
         AppRunner app = new AppRunner();
-        while (!isExit) {
-            app.startSimulation();
+        System.out.println("Выберите способ оплаты:");
+        System.out.println("1 - монетой");
+        System.out.println("2 - кредитной картой");
+        int option = Integer.parseInt(fromConsole());
+
+        while (option < 1 || option > 2){
+            System.out.println("Неверный выбор! Попробуйте еще раз");
+            option = Integer.parseInt(fromConsole());
+        }
+        if(option == 1){
+            System.out.println("Выбранный способ оплаты — Монета");
+            CoinAcceptor coinAcceptor = new CoinAcceptor(100);
+            while (!isExit) {
+                app.startSimulation(coinAcceptor);
+            }
+        }else{
+            System.out.println("Выбранный способ оплаты — кредитная карта.");
+            System.out.println("Введите номер карты:");
+            String cardNum = fromConsole();
+
+            System.out.println("Введите пин-код:");
+            int pin = Integer.parseInt(fromConsole());
+
+            CreditCard card = new CreditCard(cardNum);
+
+            while (pin != card.getPIN()){
+                System.out.println("Неправильный PIN-код! Попробуйте еще раз");
+                pin = Integer.parseInt(fromConsole());
+            }
+            while (!isExit) {
+                app.startSimulation(card);
+            }
+
         }
     }
 
-    private void startSimulation() {
+    private void startSimulation(PaymentMethod paymentMethod) {
+        UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         print("В автомате доступны:");
         showProducts(products);
-
-        print("Монет на сумму: " + coinAcceptor.getAmount());
-
-        UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
-        allowProducts.addAll(getAllowedProducts().toArray());
-        chooseAction(allowProducts);
+        print("Доступно средств: " + paymentMethod.getAvailableBalance());
+        allowProducts.addAll(getAllowedProducts(paymentMethod).toArray());
+        chooseAction(allowProducts, paymentMethod);
 
     }
 
-    private UniversalArray<Product> getAllowedProducts() {
+    private UniversalArray<Product> getAllowedProducts(PaymentMethod paymentMethod) {
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         for (int i = 0; i < products.size(); i++) {
-            if (coinAcceptor.getAmount() >= products.get(i).getPrice()) {
+            if (paymentMethod.getAvailableBalance() >= products.get(i).getPrice()) {
                 allowProducts.add(products.get(i));
             }
         }
         return allowProducts;
     }
 
-    private void chooseAction(UniversalArray<Product> products) {
+    private void chooseAction(UniversalArray<Product> products, PaymentMethod paymentMethod) {
         print(" a - Пополнить баланс");
         showActions(products);
         print(" h - Выйти");
-        String action = fromConsole().substring(0, 1);
-        if ("a".equalsIgnoreCase(action)) {
-            coinAcceptor.setAmount(coinAcceptor.getAmount() + 10);
-            print("Вы пополнили баланс на 10");
-            return;
-        }
+
         try {
+
+            String action = fromConsole().substring(0, 1);
+
+            if ("a".equalsIgnoreCase(action)) {
+                addBalance(paymentMethod);
+                return;
+            }else if ("h".equalsIgnoreCase(action)) {
+                isExit = true;
+                return;
+            }
+
+            boolean isFound = false;
             for (int i = 0; i < products.size(); i++) {
-                if (products.get(i).getActionLetter().equals(ActionLetter.valueOf(action.toUpperCase()))) {
-                    coinAcceptor.setAmount(coinAcceptor.getAmount() - products.get(i).getPrice());
+                if (products.get(i).getActionLetter().getValue().equalsIgnoreCase(action)) {
+                    buy(paymentMethod, i);
                     print("Вы купили " + products.get(i).getName());
+                    isFound = true;
                     break;
                 }
             }
-        } catch (IllegalArgumentException e) {
-            if ("h".equalsIgnoreCase(action)) {
-                isExit = true;
-            } else {
-                print("Недопустимая буква. Попрбуйте еще раз.");
-                chooseAction(products);
+
+            if(!isFound){
+                throw new IllegalArgumentException();
             }
+
+        } catch (IllegalArgumentException e) {
+            print("Недопустимая буква. Попробуйте еще раз.");
+            chooseAction(products, paymentMethod);
         }
 
 
@@ -90,7 +128,7 @@ public class AppRunner {
         }
     }
 
-    private String fromConsole() {
+    private static String fromConsole() {
         return new Scanner(System.in).nextLine();
     }
 
@@ -100,7 +138,21 @@ public class AppRunner {
         }
     }
 
-    private void print(String msg) {
+    private static void print(String msg) {
         System.out.println(msg);
+    }
+
+    private void addBalance(PaymentMethod paymentMethod) {
+
+        paymentMethod.addFunds(10);
+        print("Вы пополнили баланс на 10");
+        print("На балансе: " + paymentMethod.getAvailableBalance());
+    }
+
+    private void buy(PaymentMethod method, int index) {
+        Product product = products.get(index);
+        if(!method.charge(product.getPrice())){
+            System.out.println("Недостаточно средств");
+        }
     }
 }
