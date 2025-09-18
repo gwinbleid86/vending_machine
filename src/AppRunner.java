@@ -73,6 +73,7 @@ public class AppRunner {
     }
 
     private void chooseAction(UniversalArray<Product> products) {
+        print(" a - Пополнить баланс");
         showActions(products);
         print(" a - Пополнить баланс");
         print(" h - Выйти");
@@ -106,10 +107,14 @@ public class AppRunner {
             return;
         }
 
+
+        }
+
         try {
             ActionLetter chosen = ActionLetter.valueOf(action.toUpperCase());
             boolean handled = false;
             for (int i = 0; i < products.size(); i++) {
+
                 Product p = products.get(i);
                 if (p.getActionLetter().equals(chosen)) {
                     if (paymentSystem.pay(p.getPrice())) {
@@ -121,11 +126,20 @@ public class AppRunner {
                     break;
                 }
             }
+          
             if (!handled) {
                 print("Такого товара нет. Попробуйте снова.");
             }
         } catch (IllegalArgumentException e) {
+
             print("Недопустимая буква. Попробуйте ещё раз.");
+
+            if ("h".equalsIgnoreCase(action)) {
+                isExit = true;
+            } else {
+                chooseAction(products);
+            }
+
         }
     }
 
