@@ -1,0 +1,20 @@
+1. cd src/model
+2. echo "package model;
+
+public interface PaymentSystem {
+    void addFunds(int amount);
+    boolean pay(int amount);
+    int getBalance();
+}" > PaymentSystem.java
+
+3. git add PaymentSystem.java
+4. git commit -m "Create PaymentSystem interface"
+5. touch commands.txt
+6. git add commands.txt
+7. git commit -m "Add commands.txt"
+8. git add CardAcceptor.java
+9. git commit -m "Add CardAcceptor implementation of PaymentSystem"
+10. git add CoinAcceptor.java
+11. git commit -m "Refactor CoinAcceptor to implement PaymentSystem (balance, addFunds, pay, getBalance)"
+12. git add src/AppRunner.java
+13. git commit -m "Update AppRunner: add payment system selection menu"
