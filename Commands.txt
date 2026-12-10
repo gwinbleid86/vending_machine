@@ -1,0 +1,13 @@
+git branch
+git status
+git diff
+git add src/payment/PaymentAcceptor.java
+git commit -m "Add a common interface for payment components so the vending machine does not depend on a specific way of accepting money"
+git add src/payment/CardAcceptor.java
+git commit -m "Add card payment that asks for a card number and a one-time password before topping up the balance"
+git add src/model/CoinAcceptor.java src/payment/CoinAcceptor.java
+git commit -m "Move the coin acceptor to the payment package and make it implement PaymentAcceptor with its own coin input dialog"
+git add src/AppRunner.java
+git commit -m "Make the machine work through PaymentAcceptor, add balance top-up and payment method switching, and fix the exit and empty input bugs"
+git log --oneline
+git push -u origin home_work_25
